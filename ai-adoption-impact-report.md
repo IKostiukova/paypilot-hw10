@@ -111,26 +111,200 @@
 
 ```
 id: G-01
-verdict: accepted / rejected
-criterion: <критерій з розділу 3 або —>
-reason: <що саме тест перевіряє або чого не перевіряє>
-action: <прийнято як є / відхилено / переписано вручну як R-… у tests/rewritten/>
-minutes: <рев'ю> + <переписування>   # напр. 1 + 2; без переписування — лише рев'ю
+verdict: accepted
+criterion: —
+reason: тест-властивість: курс валюти в саму себе дорівнює 1.0; перевірка конкретного значення; новий клас входу (однакова пара), якого немає в ручному наборі
+action: прийнято як є
+minutes: 1 + 0
 
 id: G-02
-…
-```
+verdict: rejected
+criterion: Оракул
+reason: очікування обчислюється як policy.RATES_TO_EUR[a] / policy.RATES_TO_EUR[b], тобто тест повторює реалізацію mid_rate і не помітить зміни курсу в таблиці
+action: відхилено
+minutes: 3 + 0
 
-*Приклад запису з теми:*
+id: G-03
+verdict: accepted
+criterion: —
+reason: добуток прямого й оберненого курсу дорівнює 1.0; очікування — константа; нова перевірка (властивість оберненості). Слабкість: інверсію курсу (C-03) не ловить, бо добуток залишається 1
+action: прийнято як є
+minutes: 0.05 + 0
 
-```
+id: G-04
+verdict: rejected
+criterion: Новизна
+reason: невідома вихідна валюта дає ValueError — той самий клас і та сама перевірка, що в M-06, тільки викликається mid_rate, а не quote
+action: відхилено
+minutes: 2 + 0
+
+id: G-05
+verdict: accepted
+criterion: —
+reason: невідома цільова валюта дає ValueError з точним текстом; новий клас входу (помилка на боці to_currency), ручний набір перевіряє лише from_currency
+action: прийнято як є
+minutes: 1 + 0
+
+id: G-06
+verdict: rejected
+criterion: Новизна
+reason: невідомий тір — дубль M-05, причому слабший: match лише на "Unknown tier" без назви тіру
+action: відхилено
+minutes: 2 + 0
+
 id: G-07
 verdict: rejected
-criterion: рівень assertion
-reason: перевіряє isinstance(q.final_amount, float); не падає
-        на підміні спреду тіру
-action: переписано вручну як R-01 у tests/rewritten/
-minutes: 1 + 2
+criterion: Новизна
+reason: невідома валюта в quote — дубль M-06 з частковим match
+action: відхилено
+minutes: 1 + 0
+
+id: G-08
+verdict: accepted
+criterion: —
+reason: нова перевірка: тір валідується раніше за валюту (обидва невалідні, а помилка про тір); очікування — конкретне повідомлення
+action: прийнято як є
+minutes: 0.05 + 0
+
+id: G-09
+verdict: accepted
+criterion: —
+reason: головне правило (у межах ліміту спред 0) перевіряється константами: allowance_applied True, spread_pct 0, spread_amount 0; новий клас входу — tier3 у межах ліміту не покритий ручним набором. Допоміжна перевірка gross через fx.mid_rate не є головним правилом
+action: прийнято як є
+minutes: 1 + 0
+
+id: G-10
+verdict: rejected
+criterion: Оракул
+reason: очікуваний спред pct = policy.FX_SPREAD_PCT[tier] читається з тієї ж таблиці, що й код, тому мутант A-01 (tier2 0.9 → 1.5) тест пропускає; spread_amount рахується від q.gross_amount, тобто від виводу функції
+action: відхилено
+minutes: 2 + 0
+
+id: G-11
+verdict: rejected
+criterion: Новизна
+reason: головне правило (використаний ліміт враховується, allowance_applied False) — той самий клас і та сама перевірка, що в M-02 і M-04, з іншими числами
+action: відхилено
+minutes: 1 + 0
+
+id: G-12
+verdict: accepted
+criterion: —
+reason: нульова сума дає gross, spread і final рівні 0; очікування — константи; новий клас входу (amount = 0)
+action: прийнято як є
+minutes: 0.05 + 0
+
+id: G-13
+verdict: rejected
+criterion: Оракул
+reason: mid_rate звіряється з fx.mid_rate(), allowance_total_eur — з policy; перевірка метаданих (форма результату) нова, але очікування беруться з самого модуля
+action: відхилено
+minutes: 1 + 0
+
+id: G-14
+verdict: rejected
+criterion: Новизна
+reason: override понад ліміт — той самий клас, що й M-04, з іншим числом (7.5 замість 2.25); до того ж spread_amount рахується від q.gross_amount, тобто від виводу функції
+action: відхилено
+minutes: 2 + 0
+
+id: G-15
+verdict: accepted
+criterion: —
+reason: override = 0.0 застосовується, а не вважається відсутнім (пастка "is not None" проти falsy); новий клас входу; очікування — константи 0.0
+action: прийнято як є
+minutes: 0.05 + 0
+
+id: G-16
+verdict: rejected
+criterion: Новизна
+reason: override не діє в межах ліміту — дубль M-08
+action: відхилено
+minutes: 2 + 0
+
+id: G-17
+verdict: rejected
+criterion: Новизна
+reason: partial з половиною суми в межах ліміту — дубль M-03; крім того, pct береться з policy, а база — q.gross_amount
+action: відхилено
+minutes: 1 + 0
+
+id: G-18
+verdict: rejected
+criterion: Новизна
+reason: partial із ненульовим використаним лімітом (частка 0.75) — той самий клас, що й M-03 (там теж used > 0), з іншим числом; оракул із policy; назва не описує правило
+action: відхилено
+minutes: 1 + 0
+
+id: G-19
+verdict: rejected
+criterion: Новизна
+reason: тест-властивість (partial з вичерпаним лімітом дорівнює повному спреду), оракул не застосовується; той самий клас входу, що й M-09
+action: відхилено
+minutes: 2 + 0
+
+id: G-20
+verdict: accepted
+criterion: —
+reason: partial_allowance=True у межах ліміту дає спред 0 і allowance_applied True; нова комбінація входів; очікування — константи
+action: прийнято як є
+minutes: 1 + 0
+
+id: G-21
+verdict: rejected
+criterion: Рівень assertion
+reason: тест-властивість; assertion 0 <= partial <= full — діапазон, а не конкретне значення
+action: відхилено
+minutes: 2 + 0
+
+id: G-22
+verdict: accepted
+criterion: —
+reason: as_dict повертає всі 12 полів, округлює float до 6 знаків і не чіпає int/bool/str; очікування — конкретні числа, записані в тест; нова перевірка форми результату
+action: прийнято як є
+minutes: 0.05 + 0
+
+id: G-23
+verdict: rejected
+criterion: Новизна
+reason: тест-властивість (final = gross - spread), оракул не застосовується; цю саму перевірку final_amount уже роблять M-02, M-03, M-04
+action: відхилено
+minutes: 2 + 0
+
+id: G-24
+verdict: rejected
+criterion: Оракул
+reason: flat і pct читаються з policy.TRANSFER_FEES, а формула повторює реалізацію transfer_fee; зміну тарифу в таблиці тест не помітить
+action: відхилено
+minutes: 2 + 0
+
+id: G-25
+verdict: rejected
+criterion: Оракул
+reason: очікувана комісія для 0 EUR — flat із policy.TRANSFER_FEES, тобто з тієї самої таблиці, що читає код
+action: відхилено
+minutes: 3 + 0
+
+id: G-26
+verdict: rejected
+criterion: Рівень assertion
+reason: round(x, 2) == x — перевірка форми, а не значення: тест пройде за будь-якої неправильної, але округленої суми
+action: відхилено
+minutes: 1 + 0
+
+id: G-27
+verdict: accepted
+criterion: —
+reason: невідомий тип переказу дає ValueError; новий клас входу для transfer_fee
+action: прийнято як є
+minutes: 2 + 0
+
+id: G-28
+verdict: accepted
+criterion: —
+reason: результат transfer_fee має рівно 5 очікуваних ключів; конкретна множина, записана в тест; нова перевірка форми результату
+action: прийнято як є
+minutes: 1 + 0
 ```
 
 **Підсумок журналу:**
