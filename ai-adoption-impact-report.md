@@ -121,8 +121,8 @@ id: G-02
 verdict: rejected
 criterion: Оракул
 reason: очікування обчислюється як policy.RATES_TO_EUR[a] / policy.RATES_TO_EUR[b], тобто тест повторює реалізацію mid_rate і не помітить зміни курсу в таблиці
-action: відхилено
-minutes: 3 + 0
+action: переписано вручну як R-01 у tests/rewritten/
+minutes: 3 + 1
 
 id: G-03
 verdict: accepted
@@ -177,8 +177,8 @@ id: G-10
 verdict: rejected
 criterion: Оракул
 reason: очікуваний спред pct = policy.FX_SPREAD_PCT[tier] читається з тієї ж таблиці, що й код, тому мутант A-01 (tier2 0.9 → 1.5) тест пропускає; spread_amount рахується від q.gross_amount, тобто від виводу функції
-action: відхилено
-minutes: 2 + 0
+action: переписано вручну як R-02 у tests/rewritten/
+minutes: 2 + 3
 
 id: G-11
 verdict: rejected
@@ -198,8 +198,8 @@ id: G-13
 verdict: rejected
 criterion: Оракул
 reason: mid_rate звіряється з fx.mid_rate(), allowance_total_eur — з policy; перевірка метаданих (форма результату) нова, але очікування беруться з самого модуля
-action: відхилено
-minutes: 1 + 0
+action: переписано вручну як R-03 у tests/rewritten/
+minutes: 1 + 2
 
 id: G-14
 verdict: rejected
@@ -254,8 +254,8 @@ id: G-21
 verdict: rejected
 criterion: Рівень assertion
 reason: тест-властивість; assertion 0 <= partial <= full — діапазон, а не конкретне значення
-action: відхилено
-minutes: 2 + 0
+action: переписано вручну як R-04 у tests/rewritten/
+minutes: 2 + 1
 
 id: G-22
 verdict: accepted
@@ -275,22 +275,22 @@ id: G-24
 verdict: rejected
 criterion: Оракул
 reason: flat і pct читаються з policy.TRANSFER_FEES, а формула повторює реалізацію transfer_fee; зміну тарифу в таблиці тест не помітить
-action: відхилено
-minutes: 2 + 0
+action: переписано вручну як R-05 у tests/rewritten/
+minutes: 2 + 2
 
 id: G-25
 verdict: rejected
 criterion: Оракул
 reason: очікувана комісія для 0 EUR — flat із policy.TRANSFER_FEES, тобто з тієї самої таблиці, що читає код
-action: відхилено
-minutes: 3 + 0
+action: переписано вручну як R-06 у tests/rewritten/
+minutes: 3 + 1
 
 id: G-26
 verdict: rejected
 criterion: Рівень assertion
 reason: round(x, 2) == x — перевірка форми, а не значення: тест пройде за будь-якої неправильної, але округленої суми
-action: відхилено
-minutes: 1 + 0
+action: переписано вручну як R-07 у tests/rewritten/
+minutes: 1 + 1
 
 id: G-27
 verdict: accepted
