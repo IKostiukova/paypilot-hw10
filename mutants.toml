@@ -1,0 +1,96 @@
+
+[[mutant]]
+id = "A-01"
+class = "значення тіру"
+file = "app/engines/policy.py"
+find = '"tier2": 0.9'
+replace = '"tier2": 1.5'
+description = "клієнт tier2 платить 1.5 % замість 0.9 % (наслідок як у дефекту D20)"
+
+[[mutant]]
+id = "A-02"
+class = "значення тіру"
+file = "app/engines/policy.py"
+find = '"tier3": 5000'
+replace = '"tier3": 500'
+description = "безкоштовний місячний ліміт tier3 становить 500 EUR замість 5 000 EUR"
+
+[[mutant]]
+id = "A-03"
+class = "значення тіру"
+file = "app/engines/fx.py"
+find = "else policy.FX_SPREAD_PCT[tier]"
+replace = 'else policy.FX_SPREAD_PCT["tier1"]'
+description = "для всіх тірів стягується спред tier1 (1.5 %)"
+
+[[mutant]]
+id = "B-01"
+class = "межа EUR 1 000"
+file = "app/engines/fx.py"
+find = "within = allowance_used_eur + amount_eur <= allowance_total"
+replace = "within = allowance_used_eur + amount_eur < allowance_total"
+description = "котирування, що рівно досягає ліміту, оплачується спредом замість того, щоб бути безкоштовним"
+
+[[mutant]]
+id = "B-02"
+class = "межа EUR 1 000"
+file = "app/engines/fx.py"
+find = "within = allowance_used_eur + amount_eur <= allowance_total"
+replace = "within = allowance_used_eur + amount <= allowance_total"
+description = "перевірка ліміту використовує суму у вихідній валюті замість суми в EUR"
+
+[[mutant]]
+id = "B-03"
+class = "межа EUR 1 000"
+file = "app/engines/fx.py"
+find = "within = allowance_used_eur + amount_eur <= allowance_total"
+replace = "within = amount_eur <= allowance_total"
+description = "уже використана цього місяця частина ліміту ігнорується під час перевірки"
+
+[[mutant]]
+id = "C-01"
+class = "арифметика"
+file = "app/engines/fx.py"
+find = "charged_share = charged_eur / amount_eur if amount_eur else 0.0"
+replace = "charged_share = remaining_eur / amount_eur if amount_eur else 0.0"
+description = "у режимі часткового ліміту спред стягується з безкоштовної частини замість частини понад ліміт"
+
+[[mutant]]
+id = "C-02"
+class = "арифметика"
+file = "app/engines/fx.py"
+find = "final_amount=gross - spread_amount"
+replace = "final_amount=gross + spread_amount"
+description = "спред додається до підсумкової суми замість віднімання"
+
+[[mutant]]
+id = "C-03"
+class = "арифметика"
+file = "app/engines/fx.py"
+find = "return policy.RATES_TO_EUR[from_currency] / policy.RATES_TO_EUR[to_currency]"
+replace = "return policy.RATES_TO_EUR[to_currency] / policy.RATES_TO_EUR[from_currency]"
+description = "курс обміну інвертовано (вихідну й цільову валюти переплутано місцями)"
+
+[[mutant]]
+id = "D-01"
+class = "форма результату"
+file = "app/engines/fx.py"
+find = "allowance_applied=within"
+replace = "allowance_applied=not within"
+description = "котирування повертає протилежне значення allowance_applied (суми залишаються правильними)"
+
+[[mutant]]
+id = "D-02"
+class = "форма результату"
+file = "app/engines/fx.py"
+find = "mid_rate=rate"
+replace = "mid_rate=1 / rate"
+description = "котирування повертає інвертований mid_rate (суми залишаються правильними)"
+
+[[mutant]]
+id = "D-03"
+class = "форма результату"
+file = "app/engines/fx.py"
+find = "allowance_used_before_eur=allowance_used_eur"
+replace = "allowance_used_before_eur=0.0"
+description = "котирування завжди показує 0 у полі використаного раніше ліміту (суми залишаються правильними)"
